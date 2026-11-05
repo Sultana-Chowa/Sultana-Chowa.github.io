@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Research methodology: genus identification from pollinator–interaction photographs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Public+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #F7F8F6; --surface: #FFFFFF; --ink: #1E2B2F; --muted: #5F6C71; --rule: #DADFDD; --edge: #6F7E83;
+    --p1: #4A6178; --p1t: #EEF2F6;
+    --p2: #2E6B6E; --p2t: #E9F2F1;
+    --p3: #5B7A3A; --p3t: #EFF4E8;
+    --p4: #45589A; --p4t: #ECEFF8;
+    --p5: #7A4E86; --p5t: #F4EEF6;
+    --p6: #A27A1F; --p6t: #FBF4E3;
+    --fail: #9A4B57; --failt: #F7EDEF;
+    --serif: "Literata", Georgia, "Times New Roman", serif;
+    --sans: "Public Sans", "Segoe UI", Helvetica, Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --bg: #141A1C; --surface: #1C2427; --ink: #E3EAEA; --muted: #9AA8AB; --rule: #33403F; --edge: #8A9A9F;
+      --p1: #93AACB; --p1t: #1C242E;
+      --p2: #72B5B4; --p2t: #1A2C2D;
+      --p3: #A3C27E; --p3t: #212A1A;
+      --p4: #9CAEEA; --p4t: #1E2336;
+      --p5: #C79BD3; --p5t: #2B2130;
+      --p6: #D9B35A; --p6t: #302816;
+      --fail: #D48A95; --failt: #35242A;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 13px; line-height: 1.35; padding: 30px 24px 44px; }
+  .scroller { overflow-x: auto; }
+  .page { max-width: 1320px; min-width: 1200px; margin: 0 auto; }
+
+  header { display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: end; padding-bottom: 16px; margin-bottom: 26px; border-bottom: 1px solid var(--rule); }
+  h1 { font-family: var(--serif); font-weight: 600; font-size: 25px; line-height: 1.2; margin: 0 0 5px; }
+  .rqs { margin-top: 12px; max-width: 78ch; }
+  .rqs .rqhead { font-size: 12px; font-weight: 600; color: var(--muted); margin: 0 0 5px; }
+  .rqs p { margin: 0 0 4px; display: grid; grid-template-columns: 38px 1fr; font-size: 13px; }
+  .rqs p.rqhead { display: block; }
+  .rqs b { font-family: var(--serif); font-weight: 600; color: var(--p4); }
+  .byline { color: var(--muted); margin: 0; }
+  .legend { display: grid; grid-template-columns: auto auto; gap: 6px 22px; font-size: 12px; color: var(--muted); }
+  .legend span { display: flex; align-items: center; gap: 8px; }
+  .sw { display: inline-block; width: 24px; height: 14px; border-radius: 3px; background: var(--surface); border: 1px solid var(--edge); }
+  .sw.out { background: var(--edge); }
+  .sw.cand { border: 1.5px dashed var(--p4); background: var(--p4t); }
+  .sw.fail { border: 1.5px dashed var(--fail); background: var(--failt); }
+  .sw.pend { border: 1.5px dashed var(--p6); background: var(--p6t); }
+  .ln { display: inline-block; width: 24px; border-top: 1.5px solid var(--edge); }
+  .ln.d { border-top: 1.5px dashed var(--p6); }
+
+  .canvas { position: relative; }
+  #wires { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 3; overflow: visible; }
+
+  .phase { display: grid; grid-template-columns: 140px 1fr; margin-bottom: 34px; }
+  .phase:last-child { margin-bottom: 0; }
+  .gutter { padding: 16px 16px 0 0; }
+  .gutter .num { font-family: var(--serif); font-size: 28px; line-height: 1; color: var(--pc); display: block; }
+  .gutter .name { font-family: var(--serif); font-size: 15px; font-weight: 600; line-height: 1.25; display: block; margin-top: 6px; }
+  .gutter .hint { font-size: 11.5px; color: var(--muted); display: block; margin-top: 4px; }
+  .panel { background: var(--pt); border-radius: 10px; padding: 18px; border-left: 4px solid var(--pc); }
+  .ph1 { --pc: var(--p1); --pt: var(--p1t); }
+  .ph2 { --pc: var(--p2); --pt: var(--p2t); }
+  .ph3 { --pc: var(--p3); --pt: var(--p3t); }
+  .ph4 { --pc: var(--p4); --pt: var(--p4t); }
+  .ph5 { --pc: var(--p5); --pt: var(--p5t); }
+  .ph6 { --pc: var(--p6); --pt: var(--p6t); }
+  .ph6 .panel { border: 1.5px dashed var(--p6); border-left: 4px solid var(--p6); }
+
+  .lane { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 36px; row-gap: 30px; align-items: stretch; }
+  .subframe { grid-row: 1 / span 5; margin: -10px; border: 1px solid color-mix(in srgb, var(--pc) 30%, var(--rule)); background: color-mix(in srgb, var(--surface) 55%, transparent); border-radius: 8px; z-index: 1; }
+  .sub { position: relative; z-index: 2; font-size: 12px; font-weight: 600; color: var(--pc); align-self: end; margin-bottom: -16px; }
+
+  .step {
+    position: relative; z-index: 2; background: var(--surface); border: 1px solid color-mix(in srgb, var(--pc) 35%, var(--rule));
+    border-top: 3px solid var(--pc); border-radius: 6px; padding: 8px 10px; min-height: 58px;
+    display: flex; flex-direction: column; justify-content: center; text-align: center;
+  }
+  .step b { font-weight: 600; font-size: 13px; }
+  .step small { display: block; color: var(--muted); font-size: 11.5px; margin-top: 2px; }
+  .step.out { background: var(--pc); border-color: var(--pc); color: var(--surface); }
+  .step.out small { color: var(--surface); opacity: .85; }
+  .step.cand { border: 1.5px dashed var(--p4); border-top: 3px solid var(--p4); background: var(--surface); }
+  .tag { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); font-size: 10.5px; padding: 0 8px; border-radius: 9px; background: var(--surface); border: 1px solid currentColor; white-space: nowrap; color: var(--pc); }
+
+  .frame { position: relative; z-index: 2; grid-column: 1 / -1; border: 1px solid color-mix(in srgb, var(--pc) 30%, var(--rule)); background: color-mix(in srgb, var(--surface) 55%, transparent); border-radius: 8px; padding: 10px 16px 16px; }
+  .frame > .flabel { font-size: 12px; font-weight: 600; color: var(--pc); margin: 0 0 10px; }
+  .frame > .flabel span { font-weight: 400; color: var(--muted); margin-left: 8px; }
+  .fgrid { display: grid; gap: 12px; }
+  .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+  .g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .g4w { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; }
+  .g7 { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 12px; }
+  .ghead { font-size: 11.5px; font-weight: 600; color: var(--muted); padding-bottom: 4px; border-bottom: 1px solid color-mix(in srgb, var(--pc) 30%, var(--rule)); }
+
+  .rejected { margin-top: 14px; }
+  .rejected .ghead { border-color: color-mix(in srgb, var(--fail) 40%, var(--rule)); color: var(--fail); margin-bottom: 8px; }
+  .pills { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 8px; }
+  .pill { font-size: 11.5px; text-align: center; padding: 6px 4px; border-radius: 5px; background: var(--failt); color: var(--fail); border: 1px dashed var(--fail); display: flex; align-items: center; justify-content: center; min-height: 40px; }
+
+  .ph6 .step { border-style: dashed; }
+  footer { margin-top: 28px; padding-top: 12px; border-top: 1px solid var(--rule); color: var(--muted); font-size: 11.5px; }
+  @media print {
+    @page { size: A3 portrait; margin: 10mm; }
+    body { background: #fff; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .scroller { overflow: visible; }
+  }
+</style>
+</head>
+<body>
+<div class="scroller"><div class="page">
+
+<header>
+  <div>
+    <h1>Genus identification from pollinator–interaction photographs: research methodology</h1>
+    <div class="rqs">
+      <p class="rqhead">Potential research questions</p>
+      <p><b>RQ1</b>To what extent can AI model accurately recover undocumented floral genera from pollinator-focused citizen-science photographs?</p>
+      <p><b>RQ2</b>How reliably does automated floral genus identification generalise across plant genera, pollinator taxa, reference-library representation, and different observational conditions?</p>
+      <p><b>RQ3</b>To what extent can automatically recovered floral identities expand usable plant–visitor interaction data while preserving the reliability of reconstructed ecological networks?</p>
+    </div>
+  </div>
+  <div class="legend" aria-label="Legend">
+    <span><i class="sw"></i>Completed step</span>
+    <span><i class="sw out"></i>Dataset produced</span>
+    <span><i class="sw cand"></i>Candidate configuration</span>
+    <span><i class="sw fail"></i>Tested, not retained</span>
+    <span><i class="sw pend"></i>Pending work</span>
+    <span><i class="ln"></i>Dependency</span>
+  </div>
+</header>
+
+<div class="canvas" id="canvas">
+<svg id="wires" aria-hidden="true">
+  <defs>
+    <marker id="ah" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--edge)"/></marker>
+    <marker id="ahp" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--p6)"/></marker>
+  </defs>
+  <g id="paths"></g>
+</svg>
+
+<!-- Phase 1 -->
+<section class="phase ph1">
+  <div class="gutter"><span class="num">1</span><span class="name">Data acquisition</span><span class="hint">Citizen-science records</span></div>
+  <div class="panel"><div class="lane">
+    <div class="step" id="plant" style="grid-column: 1 / span 2"><b>Plant observations</b><small>iNaturalist, Victoria</small></div>
+    <div class="step" id="poll" style="grid-column: 3 / span 2"><b>Pollinator observations</b><small>iNaturalist, Victoria, 12 pollinator taxa</small></div>
+  </div></div>
+</section>
+
+<!-- Phase 2 -->
+<section class="phase ph2">
+  <div class="gutter"><span class="num">2</span><span class="name">Data preparation</span><span class="hint">Parallel pathways</span></div>
+  <div class="panel"><div class="lane">
+    <div class="subframe" style="grid-column: 1"></div>
+    <div class="subframe" style="grid-column: 2"></div>
+    <div class="subframe" style="grid-column: 3"></div>
+    <div class="subframe" style="grid-column: 4"></div>
+    <div class="sub" style="grid-column: 1; grid-row: 1">Reference library</div>
+    <div class="sub" style="grid-column: 2; grid-row: 1">Ground-truth labelling</div>
+    <div class="sub" style="grid-column: 3; grid-row: 1">Flower detection</div>
+    <div class="sub" style="grid-column: 4; grid-row: 1">Pollinator-flower detection modelling</div>
+
+    <div class="step" id="rg" style="grid-column: 1; grid-row: 2"><b>Research Grade sampling</b><small>Capped per species</small></div>
+    <div class="step" id="annot" style="grid-column: 3; grid-row: 2"><b>Manual annotation</b><small>Sampled across taxa and observers</small></div>
+    <div class="step" id="yolo" style="grid-column: 4; grid-row: 2"><b>YOLO detector</b><small>Flower and pollinator classes</small></div>
+
+    <div class="step" id="match" style="grid-column: 2; grid-row: 3"><b>Observer record matching</b><small>Same observer, date, time and place</small></div>
+    <div class="step" id="filter" style="grid-column: 3; grid-row: 3"><b>Flower-image filtering</b><small>Keep photos with flowers</small></div>
+
+    <div class="step" id="excl" style="grid-column: 1; grid-row: 4"><b>Leakage exclusion</b><small>Remove shared observations</small></div>
+    <div class="step" id="verify" style="grid-column: 2; grid-row: 4"><b>Manual verification</b><small>Confidence tiers, side-by-side check</small></div>
+
+    <div class="step out" id="reflib" style="grid-column: 1; grid-row: 5"><b>Reference library</b><small>Labelled plant images</small></div>
+    <div class="step out" id="evalset" style="grid-column: 2; grid-row: 5"><b>Labelled evaluation set</b><small>Pollinator photos with plant genus</small></div>
+    <div class="step out" id="inputset" style="grid-column: 3; grid-row: 5"><b>Input set of flower-pollinator interaction data</b></div>
+  </div></div>
+</section>
+
+<!-- Phase 3 -->
+<section class="phase ph3">
+  <div class="gutter"><span class="num">3</span><span class="name">Input preparation</span><span class="hint">Pathways converge</span></div>
+  <div class="panel"><div class="lane">
+    <div class="frame" id="fcrop" style="grid-column: 1 / span 2">
+      <p class="flabel">With cropping</p>
+      <div class="step" id="vcrop"><b>Flower-crop view with YOLO</b><small>Floral region only</small></div>
+    </div>
+    <div class="frame" id="ffull" style="grid-column: 3 / span 2">
+      <p class="flabel">Without cropping</p>
+      <div class="step" id="vfull"><b>Full-frame view</b><small>Includes surrounding plant structure</small></div>
+    </div>
+  </div></div>
+</section>
+
+<!-- Phase 4 -->
+<section class="phase ph4">
+  <div class="gutter"><span class="num">4</span><span class="name">Model development</span><span class="hint">Retrieval-based genus identification</span></div>
+  <div class="panel"><div class="lane">
+    <div class="frame" id="enc">
+      <p class="flabel">Frozen pretrained encoders</p>
+      <div class="fgrid g3">
+        <div class="step"><b>DINOv2 ViT-L</b><small>Self-supervised</small></div>
+        <div class="step"><b>PlantNet ViT-B</b><small>Plant-specialised</small></div>
+        <div class="step"><b>BioCLIP-2</b><small>Projected and pre-projection</small></div>
+      </div>
+    </div>
+    <div class="step" id="sim" style="grid-column: 1 / span 2"><b>Similarity search</b><small>Cosine similarity to the reference library</small></div>
+    <div class="step" id="score" style="grid-column: 3 / span 2"><b>Genus scoring</b><small>Aggregate closest matches per genus</small></div>
+
+    <div class="frame" id="exp">
+      <p class="flabel">Methodological experiments <span>Variants of the framework, compared independently</span></p>
+      <div class="fgrid g4">
+        <div class="step"><b>Encoder comparison</b><small>DINOv2, PlantNet, BioCLIP-2</small></div>
+        <div class="step"><b>Input comparison</b><small>Crop vs. full frame</small></div>
+        <div class="step"><b>Scoring-rule comparison</b><small>Exemplar, centroid, k-NN, top-k mean</small></div>
+        <div class="step"><b>Score fusion</b><small>Calibrated combination of encoders</small></div>
+      </div>
+      <div class="rejected">
+        <div class="ghead">Tested, not retained</div>
+        <div class="pills">
+          <span class="pill">Zero-shot BioCLIP-2</span>
+          <span class="pill">BioCLIP-2 retrieval</span>
+          <span class="pill">Cross-domain similarity scaling</span>
+          <span class="pill">Vision–language reranking</span>
+          <span class="pill">Query expansion</span>
+          <span class="pill">Floral-trait masking</span>
+          <span class="pill">Feature whitening</span>
+          <span class="pill">Chamfer reranking</span>
+          <span class="pill">Phenology prior</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="step cand" id="cfgA" style="grid-column: 1 / span 2"><span class="tag">Candidate A</span><b>PlantNet, full frame</b><small>Single encoder</small></div>
+    <div class="step cand" id="cfgB" style="grid-column: 3 / span 2"><span class="tag">Candidate B</span><b>Fusion of DINOv2 and PlantNet</b><small>Crop and full-frame features</small></div>
+  </div></div>
+</section>
+
+<!-- Phase 5 -->
+<section class="phase ph5">
+  <div class="gutter"><span class="num">5</span><span class="name">Evaluation and analysis</span><span class="hint">Accuracy, reliability, error sources</span></div>
+  <div class="panel"><div class="lane">
+    <div class="frame" id="eval">
+      <p class="flabel">Evaluation</p>
+      <div class="fgrid g4w">
+        <div class="step"><b>Top-k accuracy</b><small>Genus-level ranking</small></div>
+        <div class="step"><b>Paired significance tests</b><small>McNemar’s exact test</small></div>
+        <div class="step" id="calib"><b>Confidence calibration</b><small>Out-of-fold, ECE</small></div>
+        <div class="step" id="selpred"><b>Selective prediction</b><small>Risk–coverage, abstention</small></div>
+      </div>
+    </div>
+    <div class="frame" id="analysis">
+      <p class="flabel">Results analysis</p>
+      <div class="fgrid g7">
+        <div class="ghead" style="grid-column: 1 / span 3">Error analysis</div>
+        <div class="ghead" style="grid-column: 4 / span 4">Performance factors</div>
+        <div class="step"><b>Error categories</b><small>Same vs. different family</small></div>
+        <div class="step"><b>Confused genera</b><small>Frequent pairs</small></div>
+        <div class="step"><b>Error confidence gaps</b><small>Predicted vs. true genus</small></div>
+        <div class="step"><b>Reference-set size</b><small>Images per genus</small></div>
+        <div class="step"><b>Pollinator group</b><small>By visiting taxon</small></div>
+        <div class="step"><b>Background matching</b><small>By label-match tier</small></div>
+        <div class="step"><b>Domain gap</b><small>Evaluation vs. reference</small></div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<!-- Phase 6 -->
+<section class="phase ph6">
+  <div class="gutter"><span class="num">6</span><span class="name">Pending works</span><span class="hint">Not yet started</span></div>
+  <div class="panel"><div class="lane" id="pending">
+    <div class="step"><b>Plant–Visitor Network Validation</b><small>To reconstruct and compare ecological associations.</small></div>
+    <div class="step"><b>Ecological Bias and Generalisation</b><small>To assess sampling biases and generalisability.</small></div>
+    <div class="step"><b>Independent Reliability Validation</b><small>To test on unseen observations.</small></div>
+    <div class="step"><b>Gemini and Qwen Comparison</b><small>To compare accuracy.</small></div>
+  </div></div>
+</section>
+
+</div>
+
+</div></div>
+
+<script>
+(function () {
+  // [source, target, options]  f = position along the shared width (0–1)
+  const edges = [
+    ['plant', 'rg', { f: .8 }], ['plant', 'match', { f: .8 }],
+    ['poll', 'annot', { f: .8 }],
+    ['annot', 'yolo'], ['yolo', 'filter'], ['filter', 'match'],
+    ['rg', 'excl'], ['match', 'verify'], ['verify', 'excl'],
+    ['excl', 'reflib'], ['verify', 'evalset'], ['filter', 'inputset'],
+    ['reflib', 'fcrop'], ['evalset', 'fcrop'], ['inputset', 'fcrop', { ym: 15 }], ['yolo', 'fcrop', { ym: 15 }],
+    ['reflib', 'ffull', { ym: 30 }], ['evalset', 'ffull', { ym: 30 }], ['inputset', 'ffull'],
+    ['vcrop', 'enc'], ['vfull', 'enc'],
+    ['enc', 'sim'], ['sim', 'score'], ['score', 'exp'],
+    ['exp', 'cfgA', { f: .8 }], ['exp', 'cfgB', { f: .8 }],
+    ['cfgA', 'eval', { f: .8 }], ['cfgB', 'eval', { f: .8 }], ['calib', 'selpred'],
+    ['eval', 'analysis', { f: .97 }],
+    ['analysis', 'pending', { f: .97, plan: true }]
+  ];
+  const canvas = document.getElementById('canvas'), svg = document.getElementById('wires'), g = document.getElementById('paths');
+  const NS = 'http://www.w3.org/2000/svg';
+  function box(id) {
+    const r = document.getElementById(id).getBoundingClientRect(), c = canvas.getBoundingClientRect();
+    return { l: r.left - c.left, r: r.right - c.left, t: r.top - c.top, b: r.bottom - c.top, cx: (r.left + r.right) / 2 - c.left };
+  }
+  function elbow(x1, y1, x2, y2, ym) {
+    const dir = x2 > x1 ? 1 : -1;
+    const rad = Math.max(0, Math.min(8, Math.abs(x2 - x1) / 2, ym - y1, y2 - ym));
+    return `M${x1},${y1} V${ym - rad} Q${x1},${ym} ${x1 + dir * rad},${ym} H${x2 - dir * rad} Q${x2},${ym} ${x2},${ym + rad} V${y2}`;
+  }
+  function draw() {
+    svg.setAttribute('width', canvas.scrollWidth); svg.setAttribute('height', canvas.scrollHeight);
+    g.textContent = '';
+    edges.forEach(([s, t, o = {}]) => {
+      const a = box(s), b = box(t);
+      const lo = Math.max(a.l, b.l), hi = Math.min(a.r, b.r);
+      const vOverlap = Math.min(a.b, b.b) - Math.max(a.t, b.t);
+      let d;
+      if (vOverlap > 0 && hi <= lo) {
+        const y = (Math.max(a.t, b.t) + Math.min(a.b, b.b)) / 2;
+        d = b.l > a.r ? `M${a.r},${y} H${b.l - 2}` : `M${a.l},${y} H${b.r + 2}`;
+      } else if (hi > lo) {
+        const f = o.f ?? .5;
+        const x = lo + (hi - lo) * f;
+        d = `M${x},${a.b} V${b.t - 2}`;
+      } else {
+        const x1 = a.cx, x2 = x1 > b.r ? b.r - 30 : b.l + 30;
+        d = elbow(x1, a.b, x2, b.t - 2, b.t - (o.ym ?? 15));
+      }
+      const p = document.createElementNS(NS, 'path');
+      p.setAttribute('d', d); p.setAttribute('fill', 'none');
+      p.setAttribute('style', `stroke:${o.plan ? 'var(--p6)' : 'var(--edge)'}`);
+      p.setAttribute('stroke-width', '1.5');
+      if (o.plan) p.setAttribute('stroke-dasharray', '5 4');
+      p.setAttribute('marker-end', o.plan ? 'url(#ahp)' : 'url(#ah)');
+      g.appendChild(p);
+    });
+  }
+  draw();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+  window.addEventListener('load', draw); window.addEventListener('resize', draw); window.addEventListener('beforeprint', draw);
+  if ('ResizeObserver' in window) new ResizeObserver(draw).observe(canvas);
+})();
+</script>
+</body>
+</html>
